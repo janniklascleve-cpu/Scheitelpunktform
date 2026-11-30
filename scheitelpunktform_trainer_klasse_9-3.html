@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scheitelpunktform-Trainer – Quadratische Funktionen</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASIS-LAYOUT (iPad/Safari & Desktop optimiert)
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --target-amber: #f59e0b;
+      --target-amber-soft: #fffbeb;
+      --target-amber-border: #fde68a;
+
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab:not(.active):hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .score-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px 5px 14px;
+      border-radius: 999px;
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .score-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, color 0.2s;
+    }
+
+    .score-value.positive {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .score-value.negative {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .score-value.bump {
+      transform: scale(1.22);
+    }
+
+    .score-reset-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 32px;
+      transition: all 0.15s;
+    }
+
+    .score-reset-btn:hover {
+      background: var(--border);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & WORKSPACE GRID
+       ========================================================================== */
+    .main-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* ==========================================================================
+       SVG COORDINATE SYSTEM CONTAINER
+       ========================================================================== */
+    .graph-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 550px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .graph-wrapper svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .legend-line {
+      width: 22px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-line.dashed-pink {
+      background: repeating-linear-gradient(
+        to right,
+        #ec4899 0,
+        #ec4899 5px,
+        transparent 5px,
+        transparent 9px
+      );
+    }
+
+    .legend-line.dashed-grey {
+      background: repeating-linear-gradient(
+        to right,
+        #94a3b8 0,
+        #94a3b8 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       CONTROLS, INPUTS, KEYPAD & BUTTONS
+       ========================================================================== */
+    .formula-banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-hover);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .math-formula {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.02rem;
+    }
+
+    .input-mode-toggle {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.15s;
+    }
+
+    .sub-tab.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .term-input-group {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .term-input-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .term-prefix {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .term-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: transparent;
+      padding: 8px 0;
+    }
+
+    .clear-btn {
+      border: none;
+      background: var(--bg-app);
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .clear-btn:hover {
+      background: var(--border);
+      color: var(--text-main);
+    }
+
+    /* iPad Touch Keypad */
+    .math-keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .key-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background 0.12s, transform 0.1s;
+    }
+
+    .key-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .key-btn.key-wide {
+      grid-column: span 2;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    /* Parameter Dropdown Grid (a, d, e) */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .param-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .param-card label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .param-select {
+      width: 100%;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      background: #ffffff;
+      color: var(--text-main);
+      min-height: 44px;
+    }
+
+    .param-preview-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .param-preview-term {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #38bdf8;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.24);
+      flex: 1;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      min-height: 38px;
+      border-radius: 10px;
+    }
+
+    /* ==========================================================================
+       FEEDBACK BOXES
+       ========================================================================== */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-box.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .feedback-box.neutral {
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+      color: #1e293b;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .point-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .point-badge.plus {
+      background: #bbf7d0;
+      color: #14532d;
+    }
+
+    .point-badge.minus {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .point-badge.zero {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .hint-list {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+      font-size: 0.89rem;
+    }
+
+    /* ==========================================================================
+       MODUS 2: SCENARIO SELECTOR, SENTENCE INPUT & STEP PIPELINE
+       ========================================================================== */
+    .scenario-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+
+    .scenario-pill {
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .scenario-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scenario-info {
+      background: var(--target-amber-soft);
+      border: 1px solid var(--target-amber-border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: #78350f;
+    }
+
+    .current-eq-display {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .current-eq-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .current-eq-val {
+      font-family: var(--font-mono);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .sentence-box {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sentence-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sentence-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .help-toggle-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 32px;
+      transition: background 0.15s;
+    }
+
+    .help-toggle-btn:hover {
+      background: #dbeafe;
+    }
+
+    .help-drawer {
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .help-drawer h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.88rem;
+      color: var(--primary-hover);
+    }
+
+    .help-drawer ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .help-drawer li {
+      margin-bottom: 4px;
+    }
+
+    .sentence-textarea {
+      width: 100%;
+      min-height: 66px;
+      resize: vertical;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      line-height: 1.4;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sentence-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .quick-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.12s;
+    }
+
+    .quick-chip:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    .quick-chip:active {
+      transform: scale(0.96);
+    }
+
+    .sentence-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Pipeline list */
+    .pipeline-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .pipeline-start {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .step-card.valid-step {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .step-card.invalid-step {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .step-badge {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .step-term-preview {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .step-remove {
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .step-remove:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .step-desc-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-note-text {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #92400e;
+      background: var(--target-amber-soft);
+      border: 1px solid var(--target-amber-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-footer {
+      max-width: 1220px;
+      margin: 12px auto 30px;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER & NAVIGATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">f(x)</div>
+        <div>
+          <h1 class="brand-title">Scheitelpunktform-Trainer</h1>
+          <p class="brand-sub">Quadratische Funktionen: f(x) = a·(x - d)² + e</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Trainingsmodus wählen">
+        <button type="button" id="tab-mode1" class="mode-tab active" role="tab" aria-selected="true">
+          <span>📈</span> Modus 1: Graph → Term
+        </button>
+        <button type="button" id="tab-mode2" class="mode-tab" role="tab" aria-selected="false">
+          <span>🌉</span> Modus 2: Situation → Transformation
+        </button>
+      </nav>
+
+      <div class="score-area" title="Punktestand: +1 direkt richtig, −1 bei Fehler, 0 (neutral) nach Korrektur">
+        <span class="score-label">Punkte</span>
+        <span id="score-display" class="score-value">0</span>
+        <button type="button" id="score-reset-btn" class="score-reset-btn" title="Gesamtpunktzahl auf 0 zurücksetzen">
+          Punkte zurücksetzen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         MODUS 1: GRAPH -> FUNKTIONSTERM
+         ====================================================================== -->
+    <section id="view-mode1" class="workspace-grid">
+      <!-- Left: Coordinate System -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Funktionsgraph ablesen</h2>
+          <span id="m1-task-counter" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Aufgabe 1</span>
+        </div>
+        <div class="card-body">
+          <div class="graph-wrapper">
+            <svg id="m1-svg" viewBox="0 0 600 600" aria-label="Koordinatensystem mit Parabel"></svg>
+          </div>
+          <div class="legend-bar">
+            <div class="legend-item">
+              <span class="legend-line" id="m1-target-legend-line" style="background: #2563eb;"></span> Gesuchte Parabel
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #dc2626;"></span> Scheitelpunkt S(d|e)
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #059669;"></span> Hilfspunkt P
+            </div>
+            <div class="legend-item hidden" id="m1-user-legend">
+              <span class="legend-line dashed-pink"></span> Deine Eingabe
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Term Input & Evaluation -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Funktionsterm aufstellen</h2>
+          <button type="button" id="m1-skip-btn" class="btn btn-secondary btn-sm" title="Neue zufällige Aufgabe laden">
+            ↻ Neue Aufgabe
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="formula-banner">
+            <span>Scheitelpunktform:</span>
+            <span class="math-formula">f(x) = a · (x - d)² + e</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div class="input-mode-toggle">
+              <button type="button" id="m1-sub-term" class="sub-tab active">Freie Termeingabe</button>
+              <button type="button" id="m1-sub-params" class="sub-tab">Parameter a, d, e</button>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-light);">z. B. <code>-0,5*(x - 2)^2 + 3</code></span>
+          </div>
+
+          <!-- Option A: Free Term Input + iPad Keypad -->
+          <div id="m1-input-term-box">
+            <div class="term-input-group">
+              <span class="term-prefix">f(x) =</span>
+              <input
+                type="text"
+                id="m1-term-input"
+                class="term-input"
+                placeholder="z.B. 2(x-1)² - 3"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button type="button" id="m1-clear-btn" class="clear-btn" title="Eingabe leeren" aria-label="Eingabe leeren">✕</button>
+            </div>
+
+            <!-- iPad Math Keypad -->
+            <div class="math-keypad" id="m1-keypad" aria-label="Mathematische Tastatur">
+              <button type="button" class="key-btn" data-token="x">x</button>
+              <button type="button" class="key-btn" data-token="(">(</button>
+              <button type="button" class="key-btn" data-token=")">)</button>
+              <button type="button" class="key-btn" data-token="²">²</button>
+              <button type="button" class="key-btn" data-token="+">+</button>
+              <button type="button" class="key-btn" data-token="-">−</button>
+              <button type="button" class="key-btn" data-token="·">·</button>
+              <button type="button" class="key-btn" data-token="0,5">0,5</button>
+              <button type="button" class="key-btn key-wide" id="m1-backspace-btn">⌫ Löschen</button>
+            </div>
+          </div>
+
+          <!-- Option B: Parameter Dropdowns -->
+          <div id="m1-input-params-box" class="hidden">
+            <div class="param-grid">
+              <div class="param-card">
+                <label for="m1-param-a">Faktor a</label>
+                <select id="m1-param-a" class="param-select">
+                  <option value="-2">-2</option>
+                  <option value="-1">-1</option>
+                  <option value="-0.5">-0,5 (-½)</option>
+                  <option value="0.5">0,5 (½)</option>
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                </select>
+              </div>
+              <div class="param-card">
+                <label for="m1-param-d">x-Wert d (in x−d)</label>
+                <select id="m1-param-d" class="param-select"></select>
+              </div>
+              <div class="param-card">
+                <label for="m1-param-e">y-Wert e (+ e)</label>
+                <select id="m1-param-e" class="param-select"></select>
+              </div>
+            </div>
+            <div class="param-preview-box">
+              <span>Vorschau deines Terms:</span>
+              <span id="m1-param-preview" class="param-preview-term">f(x) = x²</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="btn-row">
+            <button type="button" id="m1-check-btn" class="btn btn-primary">
+              ✓ Antwort prüfen
+            </button>
+            <button type="button" id="m1-next-btn" class="btn btn-success hidden">
+              Nächste Aufgabe →
+            </button>
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="m1-feedback" class="feedback-box" role="alert">
+            <div class="feedback-header">
+              <span id="m1-fb-title" class="feedback-title"></span>
+              <span id="m1-fb-badge" class="point-badge"></span>
+            </div>
+            <p id="m1-fb-text" class="feedback-text"></p>
+            <ul id="m1-fb-hints" class="hint-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODUS 2: REALSITUATION -> FREITEXT-TRANSFORMATIONEN
+         ====================================================================== -->
+    <section id="view-mode2" class="workspace-grid hidden">
+      <!-- Left: Illustrated Scenario + Coordinate Grid -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="m2-scene-title">1. Bogenbrücke</h2>
+          <span id="m2-step-status" style="font-size: 0.84rem; font-weight: 700; color: var(--primary);">Start: f₀(x) = x²</span>
+        </div>
+        <div class="card-body">
+          <div class="scenario-pills" id="m2-scenario-pills"></div>
+
+          <div class="graph-wrapper">
+            <svg id="m2-svg" viewBox="0 0 600 600" aria-label="Realsituation mit Koordinatensystem"></svg>
+          </div>
+
+          <div class="legend-bar">
+            <div class="legend-item">
+              <span class="legend-line" style="background: #f59e0b;"></span> Zielkurve g(x)
+            </div>
+            <div class="legend-item">
+              <span class="legend-line" style="background: #2563eb;"></span> Aktuelle Parabel f(x)
+            </div>
+            <div class="legend-item">
+              <span class="legend-line dashed-grey"></span> Normalparabel f₀(x) = x²
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Natural Language Transformation Builder -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Transformationen beschreiben</h2>
+          <button type="button" id="m2-reset-btn" class="btn btn-secondary btn-sm" title="Alle Schritte zurücksetzen">
+            ↺ Zurücksetzen auf f₀(x) = x²
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="scenario-info" id="m2-scenario-desc"></div>
+
+          <!-- Live Equation Readout -->
+          <div class="current-eq-display">
+            <div>
+              <div class="current-eq-label">Aktueller Funktionsterm:</div>
+              <div class="current-eq-val" id="m2-current-term">f(x) = x²</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="current-eq-label">Aktueller Scheitelpunkt:</div>
+              <div class="current-eq-val" style="color: #fbbf24;" id="m2-current-vertex">S(0 | 0)</div>
+            </div>
+          </div>
+
+          <!-- Natural Language Input Box -->
+          <div class="sentence-box">
+            <div class="sentence-box-header">
+              <label for="m2-sentence-input" class="sentence-label">Beschreibe einen oder mehrere Schritte in einem Satz:</label>
+              <button type="button" id="m2-help-toggle" class="help-toggle-btn" aria-expanded="false">
+                💡 Beispielformulierungen
+              </button>
+            </div>
+
+            <!-- Collapsible Help Drawer -->
+            <div id="m2-help-drawer" class="help-drawer hidden">
+              <h4>So kannst du Transformationen formulieren:</h4>
+              <ul>
+                <li><strong>Spiegelung:</strong> „an der x-Achse spiegeln“ oder „nach unten öffnen“</li>
+                <li><strong>Streckung / Stauchung:</strong> „um den Faktor 0,25 stauchen“, „mit 0,5 stauchen“, „auf ein Viertel stauchen“, „mit 2 strecken“</li>
+                <li><strong>Verschiebung x-Achse:</strong> „um 2 nach rechts verschieben“ / „um 2 Einheiten nach links verschieben“</li>
+                <li><strong>Verschiebung y-Achse:</strong> „um 4 nach oben verschieben“ / „um 3 nach unten verschieben“</li>
+                <li><strong>Kombinierter Satz:</strong> „Ich spiegele die Parabel an der x-Achse, stauche sie mit 0,5 und verschiebe sie um 1 nach rechts und 5 nach oben.“</li>
+              </ul>
+            </div>
+
+            <textarea
+              id="m2-sentence-input"
+              class="sentence-textarea"
+              rows="2"
+              placeholder="z.B. Ich spiegele die Parabel an der x-Achse, stauche sie um den Faktor 0,25 und verschiebe sie um 4 nach oben."
+            ></textarea>
+
+            <!-- iPad Quick-Insert Chips -->
+            <div class="quick-chips-wrap" id="m2-quick-chips" aria-label="Schnellbausteine">
+              <button type="button" class="quick-chip" data-phrase="an der x-Achse spiegeln">an der x-Achse spiegeln</button>
+              <button type="button" class="quick-chip" data-phrase="um den Faktor ">um den Faktor …</button>
+              <button type="button" class="quick-chip" data-phrase="stauchen">stauchen</button>
+              <button type="button" class="quick-chip" data-phrase="strecken">strecken</button>
+              <button type="button" class="quick-chip" data-phrase="nach rechts verschieben">nach rechts verschieben</button>
+              <button type="button" class="quick-chip" data-phrase="nach links verschieben">nach links verschieben</button>
+              <button type="button" class="quick-chip" data-phrase="nach oben verschieben">nach oben verschieben</button>
+              <button type="button" class="quick-chip" data-phrase="nach unten verschieben">nach unten verschieben</button>
+            </div>
+
+            <div class="sentence-actions">
+              <button type="button" id="m2-add-step-btn" class="btn btn-primary btn-sm" style="flex: 1;">
+                + Schritt hinzufügen
+              </button>
+              <button type="button" id="m2-undo-btn" class="btn btn-secondary btn-sm">
+                ↩ Letzten Schritt rückgängig
+              </button>
+            </div>
+          </div>
+
+          <!-- Transformation Chain List -->
+          <div class="pipeline-box">
+            <div class="pipeline-start">
+              <span>Ausgangsfunktion:</span>
+              <span style="font-family: var(--font-mono); color: var(--text-main);">f₀(x) = x²</span>
+            </div>
+            <div class="step-list" id="m2-step-list"></div>
+          </div>
+
+          <!-- Check & Next Buttons -->
+          <div class="btn-row">
+            <button type="button" id="m2-check-btn" class="btn btn-primary">
+              ✓ Ziel prüfen
+            </button>
+            <button type="button" id="m2-next-btn" class="btn btn-success hidden">
+              Nächste Situation →
+            </button>
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="m2-feedback" class="feedback-box" role="alert">
+            <div class="feedback-header">
+              <span id="m2-fb-title" class="feedback-title"></span>
+              <span id="m2-fb-badge" class="point-badge"></span>
+            </div>
+            <p id="m2-fb-text" class="feedback-text"></p>
+            <ul id="m2-fb-hints" class="hint-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Scheitelpunktform-Trainer • Quadratische Funktionen f(x) = a·(x − d)² + e • Punktesystem: +1 direkt richtig, −1 bei Fehler, 0 (neutral) nach Korrektur
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT LOGIC (Sauber gekapselt, ohne Inline-Handler, 100% eigenständig)
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    /* ========================================================================
+       1. GLOBALER ZUSTAND & HILFSFUNKTIONEN
+       ======================================================================== */
+    const AppState = {
+      mode: 1,
+      score: 0
+    };
+
+    /**
+     * Formatiert Zahlen sauber nach deutscher Schreibweise (Komma als Dezimaltrennzeichen).
+     */
+    function fmtNum(n) {
+      if (Math.abs(n) < 1e-9) return "0";
+      const rounded = Math.round(n * 1000) / 1000;
+      return rounded.toString().replace(".", ",");
+    }
+
+    /**
+     * Erzeugt einen lesbaren Funktionsterm in Scheitelpunktform: f(x) = a·(x - d)² + e
+     */
+    function formatVertexForm(a, d, e) {
+      let aStr = "";
+      if (Math.abs(a - 1) < 1e-9) {
+        aStr = "";
+      } else if (Math.abs(a + 1) < 1e-9) {
+        aStr = "-";
+      } else {
+        aStr = `${fmtNum(a)}·`;
+      }
+
+      let xPart = "";
+      if (Math.abs(d) < 1e-9) {
+        xPart = "x²";
+      } else if (d > 0) {
+        xPart = `(x - ${fmtNum(d)})²`;
+      } else {
+        xPart = `(x + ${fmtNum(Math.abs(d))})²`;
+      }
+
+      let ePart = "";
+      if (Math.abs(e) > 1e-9) {
+        if (e > 0) {
+          ePart = ` + ${fmtNum(e)}`;
+        } else {
+          ePart = ` - ${fmtNum(Math.abs(e))}`;
+        }
+      }
+
+      return `f(x) = ${aStr}${xPart}${ePart}`;
+    }
+
+    /**
+     * Aktualisiert den Live-Punktestand mit visueller Animation.
+     */
+    function updateScore(delta) {
+      AppState.score += delta;
+      renderScoreDisplay(true);
+    }
+
+    function resetScore() {
+      AppState.score = 0;
+      renderScoreDisplay(true);
+    }
+
+    function renderScoreDisplay(animate) {
+      const el = document.getElementById("score-display");
+      el.textContent = AppState.score > 0 ? `+${AppState.score}` : `${AppState.score}`;
+      el.classList.remove("positive", "negative", "bump");
+      if (AppState.score > 0) el.classList.add("positive");
+      if (AppState.score < 0) el.classList.add("negative");
+      if (animate) {
+        void el.offsetWidth;
+        el.classList.add("bump");
+        setTimeout(() => el.classList.remove("bump"), 280);
+      }
+    }
+
+    /**
+     * Wechselt zwischen Modus 1 und Modus 2.
+     */
+    function switchMode(modeNum) {
+      AppState.mode = modeNum;
+      const t1 = document.getElementById("tab-mode1");
+      const t2 = document.getElementById("tab-mode2");
+      const v1 = document.getElementById("view-mode1");
+      const v2 = document.getElementById("view-mode2");
+
+      if (modeNum === 1) {
+        t1.classList.add("active");
+        t1.setAttribute("aria-selected", "true");
+        t2.classList.remove("active");
+        t2.setAttribute("aria-selected", "false");
+        v1.classList.remove("hidden");
+        v2.classList.add("hidden");
+      } else {
+        t2.classList.add("active");
+        t2.setAttribute("aria-selected", "true");
+        t1.classList.remove("active");
+        t1.setAttribute("aria-selected", "false");
+        v2.classList.remove("hidden");
+        v1.classList.add("hidden");
+        m2RenderScene();
+      }
+    }
+
+    /* ========================================================================
+       2. ALGEBRAISCHER FUNKTIONSPARSER (MODUS 1 – OHNE EVAL)
+       ======================================================================== */
+    function compileUserFunction(rawInput) {
+      if (!rawInput || !rawInput.trim()) {
+        throw new Error("Bitte gib zuerst einen Funktionsterm ein.");
+      }
+
+      let expr = rawInput.trim();
+      expr = expr.replace(/^(f\s*\(\s*x\s*\)|y)\s*=\s*/i, "");
+
+      expr = expr
+        .replace(/,/g, ".")
+        .replace(/−/g, "-")
+        .replace(/–/g, "-")
+        .replace(/²/g, "^2")
+        .replace(/\*\*/g, "^")
+        .replace(/·/g, "*")
+        .replace(/\s+/g, "");
+
+      if (!expr) {
+        throw new Error("Der Term nach dem Gleichheitszeichen ist leer.");
+      }
+
+      if (!/^[0-9xX+\-*/^().]+$/.test(expr)) {
+        throw new Error("Unerlaubte Zeichen im Term. Verwende nur Zahlen, x, +, -, *, /, ^ und Klammern.");
+      }
+
+      expr = expr.replace(/X/g, "x");
+
+      let depth = 0;
+      for (const ch of expr) {
+        if (ch === "(") depth++;
+        if (ch === ")") depth--;
+        if (depth < 0) {
+          throw new Error("Klammerfehler: Eine schließende Klammer ')' hat keine öffnende Klammer.");
+        }
+      }
+      if (depth !== 0) {
+        throw new Error("Klammerfehler: Bitte schließe alle geöffneten Klammern '('.");
+      }
+
+      // Implizite Multiplikationen ergänzen: 2(x-1) -> 2*(x-1), )( -> )*(, 2x -> 2*x, )x -> )*x
+      expr = expr
+        .replace(/(\d)(\()/g, "$1*$2")
+        .replace(/(\d)(x)/g, "$1*$2")
+        .replace(/(\))(\()/g, "$1*$2")
+        .replace(/(\))(x)/g, "$1*$2")
+        .replace(/(\))(\d)/g, "$1*$2")
+        .replace(/(x)(\()/g, "$1*$2")
+        .replace(/(x)(\d)/g, "$1*$2");
+
+      // Tokenizer
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/[0-9.]/.test(ch)) {
+          let numStr = "";
+          let dotCount = 0;
+          while (i < expr.length && /[0-9.]/.test(expr[i])) {
+            if (expr[i] === ".") dotCount++;
+            numStr += expr[i++];
+          }
+          if (dotCount > 1 || numStr === ".") {
+            throw new Error(`Ungültige Dezimalzahl "${numStr}".`);
+          }
+          tokens.push({ type: "num", value: parseFloat(numStr) });
+        } else if (ch === "x") {
+          tokens.push({ type: "var" });
+          i++;
+        } else if ("+-*/^()".includes(ch)) {
+          tokens.push({ type: "op", value: ch });
+          i++;
+        } else {
+          throw new Error(`Unbekanntes Zeichen "${ch}".`);
+        }
+      }
+
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const consume = () => tokens[pos++];
+
+      function parseExpression() {
+        let left = parseTerm();
+        while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+          const op = consume().value;
+          const right = parseTerm();
+          const prevLeft = left;
+          left = op === "+" ? (x) => prevLeft(x) + right(x) : (x) => prevLeft(x) - right(x);
+        }
+        return left;
+      }
+
+      function parseTerm() {
+        let left = parseUnary();
+        while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/")) {
+          const op = consume().value;
+          const right = parseUnary();
+          const prevLeft = left;
+          if (op === "*") {
+            left = (x) => prevLeft(x) * right(x);
+          } else {
+            left = (x) => {
+              const denom = right(x);
+              if (Math.abs(denom) < 1e-12) {
+                throw new Error("Division durch Null ist nicht erlaubt.");
+              }
+              return prevLeft(x) / denom;
+            };
+          }
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+          const op = consume().value;
+          const operand = parseUnary();
+          return op === "-" ? (x) => -operand(x) : operand;
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        let base = parsePrimary();
+        if (peek() && peek().type === "op" && peek().value === "^") {
+          consume();
+          const exp = parseUnary();
+          const prevBase = base;
+          base = (x) => Math.pow(prevBase(x), exp(x));
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) {
+          throw new Error("Unvollständiger Term am Ende der Eingabe.");
+        }
+        if (tok.type === "num") {
+          consume();
+          const val = tok.value;
+          return () => val;
+        }
+        if (tok.type === "var") {
+          consume();
+          return (x) => x;
+        }
+        if (tok.type === "op" && tok.value === "(") {
+          consume();
+          const inner = parseExpression();
+          if (!peek() || peek().type !== "op" || peek().value !== ")") {
+            throw new Error("Schließende Klammer ')' fehlt.");
+          }
+          consume();
+          return inner;
+        }
+        throw new Error("Syntaxfehler im Funktionsterm.");
+      }
+
+      const fn = parseExpression();
+      if (pos < tokens.length) {
+        throw new Error("Unerwartete Zeichen im Term. Prüfe Rechenzeichen und Klammern.");
+      }
+
+      // Numerische Stützstellenprüfung
+      for (const testX of [-3, -1, 0, 1, 3]) {
+        const val = fn(testX);
+        if (!Number.isFinite(val)) {
+          throw new Error("Der Term liefert ungültige Zahlenwerte.");
+        }
+      }
+
+      // Quadratische Parameter a, d, e für die Fehleranalyse extrahieren
+      const y0 = fn(0);
+      const y1 = fn(1);
+      const ym1 = fn(-1);
+      const y2 = fn(2);
+      const aEst = (y1 + ym1 - 2 * y0) / 2;
+      const bEst = (y1 - ym1) / 2;
+      const cEst = y0;
+      const isQuadratic = Math.abs((aEst * 4 + bEst * 2 + cEst) - y2) < 1e-5;
+
+      let params = null;
+      if (isQuadratic && Math.abs(aEst) > 1e-6) {
+        const dEst = -bEst / (2 * aEst);
+        const eEst = cEst - aEst * dEst * dEst;
+        params = { a: aEst, d: dEst, e: eEst };
+      }
+
+      return { fn, params };
+    }
+
+    /* ========================================================================
+       3. MODUS 1 LOGIK (GRAPH -> FUNKTIONSTERM)
+       ======================================================================== */
+    const Mode1 = {
+      taskNumber: 0,
+      target: { a: 1, d: 0, e: 0 },
+      helperPoint: { x: 1, y: 1 },
+      inputStyle: "term", // 'term' | 'params'
+      status: "unanswered", // 'unanswered' | 'wrong_once' | 'solved' | 'neutralized'
+      userFn: null,
+      lastSignature: ""
+    };
+
+    function initMode1Selects() {
+      const selD = document.getElementById("m1-param-d");
+      const selE = document.getElementById("m1-param-e");
+      selD.innerHTML = "";
+      selE.innerHTML = "";
+
+      for (let v = -5; v <= 5; v++) {
+        const label = v > 0 ? `+${v}` : `${v}`;
+        const optD = document.createElement("option");
+        optD.value = String(v);
+        optD.textContent = label;
+        if (v === 0) optD.selected = true;
+        selD.appendChild(optD);
+
+        const optE = document.createElement("option");
+        optE.value = String(v);
+        optE.textContent = label;
+        if (v === 0) optE.selected = true;
+        selE.appendChild(optE);
+      }
+      m1UpdateParamPreview();
+    }
+
+    function m1UpdateParamPreview() {
+      const a = parseFloat(document.getElementById("m1-param-a").value);
+      const d = parseFloat(document.getElementById("m1-param-d").value);
+      const e = parseFloat(document.getElementById("m1-param-e").value);
+      document.getElementById("m1-param-preview").textContent = formatVertexForm(a, d, e);
+    }
+
+    function m1NewTask() {
+      const aPool = [-2, -1, -0.5, 0.5, 1, 2];
+      let candidate = null;
+      let helper = null;
+      let attempts = 0;
+
+      while (attempts < 300) {
+        attempts++;
+        const a = aPool[Math.floor(Math.random() * aPool.length)];
+        const d = Math.floor(Math.random() * 11) - 5; // -5 .. +5
+        const e = Math.floor(Math.random() * 11) - 5; // -5 .. +5
+        const sig = `${a}|${d}|${e}`;
+        if (sig === Mode1.lastSignature) continue;
+
+        // Scheitelpunkt muss sicher in [-6.5, 6.5] liegen
+        if (Math.abs(d) > 6.5 || Math.abs(e) > 6.5) continue;
+
+        // Passenden Gitterpunkt mit dx = 1 oder dx = 2 suchen
+        const dxStep = Math.abs(a) === 0.5 ? 2 : 1;
+        const dxCandidates = [dxStep, -dxStep];
+        let foundPoint = null;
+
+        for (const dx of dxCandidates) {
+          const px = d + dx;
+          const py = a * dx * dx + e;
+          if (
+            Math.abs(px) <= 6.5 &&
+            Math.abs(py) <= 6.5 &&
+            Math.abs(py - Math.round(py)) < 1e-6
+          ) {
+            foundPoint = { x: px, y: Math.round(py) };
+            break;
+          }
+        }
+
+        if (foundPoint) {
+          candidate = { a, d, e };
+          helper = foundPoint;
+          Mode1.lastSignature = sig;
+          break;
+        }
+      }
+
+      if (!candidate) {
+        candidate = { a: -0.5, d: 2, e: 3 };
+        helper = { x: 0, y: 1 };
+      }
+
+      Mode1.taskNumber += 1;
+      Mode1.target = candidate;
+      Mode1.helperPoint = helper;
+      Mode1.status = "unanswered";
+      Mode1.userFn = null;
+
+      document.getElementById("m1-task-counter").textContent = `Aufgabe ${Mode1.taskNumber}`;
+      document.getElementById("m1-term-input").value = "";
+      document.getElementById("m1-param-a").value = "1";
+      document.getElementById("m1-param-d").value = "0";
+      document.getElementById("m1-param-e").value = "0";
+      m1UpdateParamPreview();
+
+      document.getElementById("m1-target-legend-line").style.background = "#2563eb";
+      document.getElementById("m1-user-legend").classList.add("hidden");
+      document.getElementById("m1-feedback").classList.remove("visible", "success", "error", "neutral");
+      document.getElementById("m1-check-btn").classList.remove("hidden");
+      document.getElementById("m1-next-btn").classList.add("hidden");
+
+      m1RenderGraph();
+    }
+
+    function m1SetInputStyle(style) {
+      Mode1.inputStyle = style;
+      const btnTerm = document.getElementById("m1-sub-term");
+      const btnParams = document.getElementById("m1-sub-params");
+      const boxTerm = document.getElementById("m1-input-term-box");
+      const boxParams = document.getElementById("m1-input-params-box");
+
+      if (style === "term") {
+        btnTerm.classList.add("active");
+        btnParams.classList.remove("active");
+        boxTerm.classList.remove("hidden");
+        boxParams.classList.add("hidden");
+      } else {
+        btnParams.classList.add("active");
+        btnTerm.classList.remove("active");
+        boxParams.classList.remove("hidden");
+        boxTerm.classList.add("hidden");
+        m1UpdateParamPreview();
+      }
+    }
+
+    function m1InsertToken(token) {
+      const inp = document.getElementById("m1-term-input");
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+      inp.focus();
+      const pos = start + token.length;
+      inp.setSelectionRange(pos, pos);
+    }
+
+    function m1Backspace() {
+      const inp = document.getElementById("m1-term-input");
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      if (start !== end) {
+        inp.value = inp.value.slice(0, start) + inp.value.slice(end);
+        inp.setSelectionRange(start, start);
+      } else if (start > 0) {
+        inp.value = inp.value.slice(0, start - 1) + inp.value.slice(start);
+        inp.setSelectionRange(start - 1, start - 1);
+      }
+      inp.focus();
+    }
+
+    function m1ClearInput() {
+      const inp = document.getElementById("m1-term-input");
+      inp.value = "";
+      inp.focus();
+    }
+
+    function m1CheckAnswer() {
+      if (Mode1.status === "solved" || Mode1.status === "neutralized") return;
+
+      let compiled = null;
+      if (Mode1.inputStyle === "term") {
+        const raw = document.getElementById("m1-term-input").value;
+        try {
+          compiled = compileUserFunction(raw);
+        } catch (err) {
+          m1ShowFeedback("neutral", "Eingabe noch unvollständig", err.message, [], { text: "Kein Punktabzug", type: "zero" });
+          return;
+        }
+      } else {
+        const aVal = parseFloat(document.getElementById("m1-param-a").value);
+        const dVal = parseFloat(document.getElementById("m1-param-d").value);
+        const eVal = parseFloat(document.getElementById("m1-param-e").value);
+        compiled = {
+          fn: (x) => aVal * (x - dVal) * (x - dVal) + eVal,
+          params: { a: aVal, d: dVal, e: eVal }
+        };
+      }
+
+      const t = Mode1.target;
+      const targetFn = (x) => t.a * (x - t.d) * (x - t.d) + t.e;
+
+      // Numerischer Vergleich an mehreren Stützstellen
+      const sampleXs = [-4, -2, -0.5, 0, 0.5, 2, 4, t.d, Mode1.helperPoint.x];
+      const isEquivalent = sampleXs.every((x) => Math.abs(compiled.fn(x) - targetFn(x)) < 1e-4);
+      const correctFormula = formatVertexForm(t.a, t.d, t.e);
+
+      if (isEquivalent) {
+        Mode1.userFn = null;
+        document.getElementById("m1-user-legend").classList.add("hidden");
+        document.getElementById("m1-target-legend-line").style.background = "#16a34a";
+
+        if (Mode1.status === "unanswered") {
+          Mode1.status = "solved";
+          updateScore(1);
+          m1ShowFeedback(
+            "success",
+            "Richtig! Perfekt abgelesen!",
+            `Dein Funktionsterm stimmt exakt mit ${correctFormula} überein.`,
+            [],
+            { text: "+1 Punkt", type: "plus" }
+          );
+        } else if (Mode1.status === "wrong_once") {
+          Mode1.status = "neutralized";
+          updateScore(1);
+          m1ShowFeedback(
+            "neutral",
+            "Fehler erfolgreich korrigiert!",
+            `Sehr gut! Jetzt passt ${correctFormula} exakt. Dein Punktestand wurde wieder neutralisiert.`,
+            [],
+            { text: "Neutral (0 Pkt.)", type: "zero" }
+          );
+        }
+        document.getElementById("m1-check-btn").classList.add("hidden");
+        document.getElementById("m1-next-btn").classList.remove("hidden");
+        m1RenderGraph();
+      } else {
+        Mode1.userFn = compiled.fn;
+        document.getElementById("m1-user-legend").classList.remove("hidden");
+        m1RenderGraph();
+
+        const hints = [];
+        const p = compiled.params;
+        if (!p) {
+          hints.push("Dein Term beschreibt keine quadratische Funktion (Parabel). Achte auf das Quadrat (x − d)².");
+        } else {
+          if (Math.abs(p.d + t.d) < 1e-4 && Math.abs(t.d) > 1e-4) {
+            hints.push(`Vorzeichen-Falle in der Klammer: Der Scheitelpunkt liegt bei x = ${fmtNum(t.d)}, daher steht in der Klammer (x ${t.d > 0 ? "- " + fmtNum(t.d) : "+ " + fmtNum(Math.abs(t.d))})².`);
+          } else if (Math.abs(p.d - t.d) > 1e-4) {
+            hints.push(`x-Koordinate des Scheitelpunkts: Lies d = ${fmtNum(t.d)} am Scheitelpunkt S(${fmtNum(t.d)}|${fmtNum(t.e)}) ab.`);
+          }
+          if (Math.abs(p.e - t.e) > 1e-4) {
+            hints.push(`y-Koordinate des Scheitelpunkts: Der Scheitelpunkt liegt auf der Höhe e = ${fmtNum(t.e)}.`);
+          }
+          if (Math.sign(p.a) !== Math.sign(t.a)) {
+            hints.push(t.a < 0 ? "Öffnungsrichtung: Die Parabel ist nach unten geöffnet, daher muss a negativ sein." : "Öffnungsrichtung: Die Parabel ist nach oben geöffnet, daher muss a positiv sein.");
+          } else if (Math.abs(p.a - t.a) > 1e-4) {
+            hints.push(`Streckfaktor a prüfen: Vom Scheitelpunkt S(${fmtNum(t.d)}|${fmtNum(t.e)}) zum Hilfspunkt P(${Mode1.helperPoint.x}|${Mode1.helperPoint.y}) gilt a = Δy / (Δx)².`);
+          }
+        }
+
+        if (Mode1.status === "unanswered") {
+          Mode1.status = "wrong_once";
+          updateScore(-1);
+          m1ShowFeedback(
+            "error",
+            "Noch nicht deckungsgleich!",
+            "Vergleiche die pink gestrichelte Parabel mit dem blauen Zielgraphen und korrigiere deinen Term, um den Punktabzug auszugleichen.",
+            hints,
+            { text: "−1 Punkt", type: "minus" }
+          );
+        } else {
+          m1ShowFeedback(
+            "error",
+            "Weiterhin kleine Abweichung",
+            "Passe deinen Term noch einmal an – bei richtiger Korrektur wird der Punktabzug neutralisiert.",
+            hints,
+            { text: "Korrektur läuft", type: "minus" }
+          );
+        }
+      }
+    }
+
+    function m1ShowFeedback(type, title, text, hints, badge) {
+      const box = document.getElementById("m1-feedback");
+      box.className = `feedback-box visible ${type}`;
+      document.getElementById("m1-fb-title").textContent = (type === "success" ? "✅ " : type === "neutral" ? "⚖️ " : "⚠️ ") + title;
+      document.getElementById("m1-fb-text").textContent = text;
+
+      const badgeEl = document.getElementById("m1-fb-badge");
+      if (badge) {
+        badgeEl.textContent = badge.text;
+        badgeEl.className = `point-badge ${badge.type}`;
+        badgeEl.style.display = "inline-block";
+      } else {
+        badgeEl.style.display = "none";
+      }
+
+      const list = document.getElementById("m1-fb-hints");
+      list.innerHTML = "";
+      hints.forEach((h) => {
+        const li = document.createElement("li");
+        li.textContent = h;
+        list.appendChild(li);
+      });
+    }
+
+    function m1RenderGraph() {
+      const svg = document.getElementById("m1-svg");
+      const size = 600;
+      const minCoord = -7;
+      const maxCoord = 7;
+      const span = maxCoord - minCoord; // 14 Einheiten
+      const step = size / span;
+      const toPxX = (x) => (x - minCoord) * step;
+      const toPxY = (y) => (maxCoord - y) * step;
+
+      let out = `<rect x="0" y="0" width="${size}" height="${size}" fill="#ffffff" />`;
+
+      // 0.5er-Hilfsgitter
+      for (let v = minCoord; v <= maxCoord; v += 0.5) {
+        if (Math.abs(v % 1) > 0.01) {
+          const px = toPxX(v);
+          const py = toPxY(v);
+          out += `<line x1="${px}" y1="0" x2="${px}" y2="${size}" stroke="#f1f5f9" stroke-width="1" />`;
+          out += `<line x1="0" y1="${py}" x2="${size}" y2="${py}" stroke="#f1f5f9" stroke-width="1" />`;
+        }
+      }
+
+      // 1er-Hauptgitter & Achsen
+      for (let v = minCoord; v <= maxCoord; v += 1) {
+        const px = toPxX(v);
+        const py = toPxY(v);
+        const isAxis = v === 0;
+        out += `<line x1="${px}" y1="0" x2="${px}" y2="${size}" stroke="${isAxis ? "#334155" : "#cbd5e1"}" stroke-width="${isAxis ? 2.2 : 1}" />`;
+        out += `<line x1="0" y1="${py}" x2="${size}" y2="${py}" stroke="${isAxis ? "#334155" : "#cbd5e1"}" stroke-width="${isAxis ? 2.2 : 1}" />`;
+      }
+
+      // Achsenpfeile & Beschriftung
+      const ox = toPxX(0);
+      const oy = toPxY(0);
+      out += `<polygon points="${size - 4},${oy} ${size - 16},${oy - 5} ${size - 16},${oy + 5}" fill="#334155" />`;
+      out += `<polygon points="${ox},4 ${ox - 5},16 ${ox + 5},16" fill="#334155" />`;
+      out += `<text x="${size - 18}" y="${oy - 10}" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f172a">x</text>`;
+      out += `<text x="${ox + 12}" y="20" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f172a">y</text>`;
+
+      for (let v = minCoord + 1; v <= maxCoord - 1; v++) {
+        if (v === 0) continue;
+        const px = toPxX(v);
+        const py = toPxY(v);
+        out += `<text x="${px}" y="${oy + 17}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#475569">${v}</text>`;
+        out += `<text x="${ox - 10}" y="${py + 4}" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#475569">${v}</text>`;
+      }
+
+      const buildCurvePath = (fn) => {
+        let dPath = "";
+        let started = false;
+        for (let x = minCoord - 0.5; x <= maxCoord + 0.5; x += 0.07) {
+          const y = fn(x);
+          if (Number.isFinite(y) && y >= minCoord - 3 && y <= maxCoord + 3) {
+            const px = toPxX(x).toFixed(1);
+            const py = toPxY(y).toFixed(1);
+            dPath += `${started ? "L" : "M"} ${px} ${py} `;
+            started = true;
+          } else {
+            started = false;
+          }
+        }
+        return dPath;
+      };
+
+      // Zielparabel (Blau, bei Lösung Grün)
+      const { a, d, e } = Mode1.target;
+      const isSolved = Mode1.status === "solved" || Mode1.status === "neutralized";
+      const curveColor = isSolved ? "#16a34a" : "#2563eb";
+      const targetPath = buildCurvePath((x) => a * (x - d) * (x - d) + e);
+      out += `<path d="${targetPath}" fill="none" stroke="${curveColor}" stroke-width="3.8" stroke-linecap="round" />`;
+
+      // Falsche Schülereingabe (Pink gestrichelt)
+      if (Mode1.userFn) {
+        const userPath = buildCurvePath(Mode1.userFn);
+        out += `<path d="${userPath}" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-dasharray="8 6" stroke-linecap="round" />`;
+      }
+
+      // Hilfspunkt P
+      const hp = Mode1.helperPoint;
+      const hpx = toPxX(hp.x);
+      const hpy = toPxY(hp.y);
+      out += `<circle cx="${hpx}" cy="${hpy}" r="6" fill="#059669" stroke="#ffffff" stroke-width="2" />`;
+      const pLabelOffsetX = hp.x >= d ? 10 : -10;
+      const pAnchor = hp.x >= d ? "start" : "end";
+      out += `<rect x="${hp.x >= d ? hpx + 7 : hpx - 69}" y="${hpy - 12}" width="62" height="22" rx="6" fill="rgba(255,255,255,0.92)" stroke="#a7f3d0" />`;
+      out += `<text x="${hpx + pLabelOffsetX}" y="${hpy + 4}" text-anchor="${pAnchor}" font-family="sans-serif" font-size="12" font-weight="700" fill="#065f46">P(${hp.x}|${hp.y})</text>`;
+
+      // Scheitelpunkt S(d|e)
+      const sx = toPxX(d);
+      const sy = toPxY(e);
+      out += `<circle cx="${sx}" cy="${sy}" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.2" />`;
+      const sLabelY = a > 0 ? sy + 24 : sy - 12;
+      out += `<rect x="${sx - 34}" y="${sLabelY - 14}" width="68" height="21" rx="6" fill="rgba(255,255,255,0.94)" stroke="#fecaca" />`;
+      out += `<text x="${sx}" y="${sLabelY}" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="800" fill="#b91c1c">S(${d}|${e})</text>`;
+
+      svg.innerHTML = out;
+    }
+
+    /* ========================================================================
+       4. MODUS 2 LOGIK (REALSITUATIONEN & DEUTSCHER SATZ-PARSER)
+       ======================================================================== */
+    const SCENARIOS = [
+      {
+        id: "bridge",
+        shortName: "1. Bogenbrücke",
+        title: "1. Stahlbogenbrücke über einen Fluss",
+        description: "Der Parabelbogen einer Brücke überspannt den Fluss zwischen (-4|0) und (4|0) (1 Einheit = 10 m). Der Scheitelpunkt liegt bei <strong>S(0 | 4)</strong>. Beschreibe, wie die Normalparabel f₀(x) = x² auf den Brückenbogen g(x) transformiert wird!",
+        target: { a: -0.25, d: 0, e: 4 },
+        keyPoints: [
+          { x: 0, y: 4, label: "S(0|4)" },
+          { x: 4, y: 0, label: "(4|0)" }
+        ]
+      },
+      {
+        id: "basketball",
+        shortName: "2. Basketballwurf",
+        title: "2. Korbwurf beim Basketball",
+        description: "Ein Basketball wird abgeworfen, erreicht seinen höchsten Punkt bei <strong>S(1 | 5)</strong> und fliegt durch den Korb bei (3 | 3) (1 Einheit = 1 m). Formuliere die Transformationen von f₀(x) = x²!",
+        target: { a: -0.5, d: 1, e: 5 },
+        keyPoints: [
+          { x: 1, y: 5, label: "S(1|5)" },
+          { x: 3, y: 3, label: "Korb (3|3)" }
+        ]
+      },
+      {
+        id: "fountain",
+        shortName: "3. Springbrunnen",
+        title: "3. Wasserstrahl im Stadtpark",
+        description: "Aus einer Düse bei (-4 | 0) schießt ein Wasserstrahl parabelförmig nach oben. Sein Scheitelpunkt liegt bei <strong>S(-2 | 4)</strong> und er landet bei (0 | 0) im Becken.",
+        target: { a: -1, d: -2, e: 4 },
+        keyPoints: [
+          { x: -2, y: 4, label: "S(-2|4)" },
+          { x: -4, y: 0, label: "Düse (-4|0)" }
+        ]
+      },
+      {
+        id: "suspension",
+        shortName: "4. Hängebrücke",
+        title: "4. Tragseil einer Hängebrücke",
+        description: "Zwischen zwei Brückenpfeilern hängt das Haupttragseil durch. Der tiefste Punkt (Scheitelpunkt) liegt bei <strong>S(0 | 1)</strong>, an den Pylonen bei x = -4 und x = 4 erreicht das Seil die Höhe y = 5.",
+        target: { a: 0.25, d: 0, e: 1 },
+        keyPoints: [
+          { x: 0, y: 1, label: "S(0|1)" },
+          { x: 4, y: 5, label: "(4|5)" }
+        ]
+      },
+      {
+        id: "halfpipe",
+        shortName: "5. Skateboard-Halfpipe",
+        title: "5. Skateboard-Halfpipe",
+        description: "Das Profil einer Skate-Rampe bildet eine nach oben geöffnete Parabel mit dem tiefsten Punkt bei <strong>S(2 | -3)</strong> und dem rechten Randpunkt bei (6 | 5).",
+        target: { a: 0.5, d: 2, e: -3 },
+        keyPoints: [
+          { x: 2, y: -3, label: "S(2|-3)" },
+          { x: 4, y: -1, label: "(4|-1)" }
+        ]
+      }
+    ];
+
+    const Mode2 = {
+      scenarioIdx: 0,
+      steps: [], // Array of { id, type, value, description, note, sourceText }
+      nextStepId: 1,
+      status: "unanswered", // 'unanswered' | 'wrong_once' | 'solved' | 'neutralized'
+      stepEvaluations: []
+    };
+
+    /**
+     * Lokaler deutscher Regel-/NLP-Parser für Transformationen quadratischer Funktionen.
+     * Schützt Dezimalkommas (z. B. 0,25) vor dem Splitten an Satzkommas und zerlegt
+     * zusammengesetzte Sätze exakt in der eingegebenen Reihenfolge.
+     */
+    function parseGermanTransformationSentence(rawText) {
+      if (!rawText || !rawText.trim()) {
+        return {
+          ok: false,
+          message: "Bitte schreibe zuerst einen Satz in das Eingabefeld (z. B. „Ich spiegele die Parabel an der x-Achse und verschiebe sie um 4 nach oben.“)."
+        };
+      }
+
+      const cleaned = rawText
+        .trim()
+        .replace(/−/g, "-")
+        .replace(/–/g, "-");
+
+      // Dezimalkommas zwischen Ziffern schützen (z. B. 0,25 -> 0__DEC__25)
+      const protectedDecimals = cleaned.replace(/(\d),(\d)/g, "$1__DEC__$2");
+
+      const rawClauses = protectedDecimals
+        .split(/(?:\.|;|\n|,|\b(?:und|sowie|dann|danach|anschließend|anschliessend|außerdem|ausserdem|zuerst|zunächst|zunaechst)\b)/i)
+        .map((c) => c.replace(/__DEC__/g, ",").trim())
+        .filter((c) => c.length > 0);
+
+      const parsedSteps = [];
+
+      function extractNumber(str) {
+        // Brüche wie 1/4, 1/2, -3/2
+        const fracMatch = str.match(/([+-]?\s*\d+)\s*\/\s*(\d+)/);
+        if (fracMatch) {
+          const num = parseFloat(fracMatch[1].replace(/\s+/g, ""));
+          const den = parseFloat(fracMatch[2]);
+          if (den !== 0) return num / den;
+        }
+
+        // Dezimal- oder Ganzzahlen (z. B. 0,25 | -0,5 | 2.5 | 4)
+        const numMatch = str.match(/([+-]?\s*\d+(?:[.,]\d+)?)/);
+        if (numMatch) {
+          return parseFloat(numMatch[1].replace(/\s+/g, "").replace(",", "."));
+        }
+
+        // Deutsche Zahlwörter & Bruchbegriffe
+        const wordMap = [
+          { re: /\b(?:auf\s+ein\s+|um\s+ein\s+)?viertel\b/i, val: 0.25 },
+          { re: /\b(?:auf\s+drei\s+|um\s+drei\s+)?viertel\b/i, val: 0.75 },
+          { re: /\b(?:auf\s+die\s+|um\s+die\s+)?hälfte\b|\bhaelfte\b|\bhalbier\w*\b|\bhalb\b/i, val: 0.5 },
+          { re: /\bverdoppel\w*\b|\bdoppelt\w*\b/i, val: 2 },
+          { re: /\bverdreifach\w*\b|\bdreifach\w*\b/i, val: 3 },
+          { re: /\beins?\b|\beine[nmr]?\b/i, val: 1 },
+          { re: /\bzwei\b/i, val: 2 },
+          { re: /\bdrei\b/i, val: 3 },
+          { re: /\bvier\b/i, val: 4 },
+          { re: /\bfünf\b|\bfuenf\b/i, val: 5 },
+          { re: /\bsechs\b/i, val: 6 }
+        ];
+        for (const item of wordMap) {
+          if (item.re.test(str)) return item.val;
+        }
+
+        return null;
+      }
+
+      for (const clause of rawClauses) {
+        const lower = clause.toLowerCase();
+
+        // Reine Einleitungssätze ignorieren
+        if (/^(?:ich|wir|man)?\s*(?:nehme|nehmen|starte|starten|betrachte|betrachten)?\s*(?:die|der)?\s*(?:normal)?parabel$/i.test(lower)) {
+          continue;
+        }
+
+        // Falls ein Teilsatz ohne "und" sowohl x- als auch y-Richtung enthält
+        const hasRightLeft = /\b(rechts|links|x-richtung)\b/i.test(lower);
+        const hasUpDown = /\b(oben|unten|y-richtung)\b/i.test(lower);
+        const subSegments = [];
+
+        if (hasRightLeft && hasUpDown && !/\bspiegel/i.test(lower)) {
+          const splitMatch = clause.match(/^(.*?\b(?:rechts|links|x-richtung)\b[^0-9+-]*)(.+)$/i);
+          if (splitMatch && splitMatch[2].trim().length > 2) {
+            subSegments.push(splitMatch[1].trim(), splitMatch[2].trim());
+          } else {
+            subSegments.push(clause);
+          }
+        } else {
+          subSegments.push(clause);
+        }
+
+        for (const seg of subSegments) {
+          const sLow = seg.toLowerCase();
+
+          if (/\by-achse\b/i.test(sLow) && /\bspiegel|\bgespiegelt/i.test(sLow)) {
+            return {
+              ok: false,
+              message: "Hinweis: Eine Spiegelung an der y-Achse verändert die Normalparabel f₀(x) = x² nicht, da sie symmetrisch zur y-Achse ist. Meintest du „an der x-Achse spiegeln“?"
+            };
+          }
+
+          const hasReflect = /\b(spiegel\w*|gespiegelt|umdreh\w*|umgedreht|nach\s+unten\s+geöffnet|nach\s+unten\s+geoeffnet|nach\s+unten\s+öffnen|nach\s+unten\s+oeffnen)\b/i.test(sLow);
+          const hasStretchWord = /\b(streck\w*|gestreckt|stauch\w*|gestaucht|faktor|verdoppel\w*|halbier\w*|hälfte|haelfte|viertel)\b/i.test(sLow);
+          const hasShiftWord = /\b(verschieb\w*|verschoben|rechts|links|oben|unten|x-richtung|y-richtung)\b/i.test(sLow);
+
+          // 1. Spiegelung an der x-Achse
+          if (hasReflect) {
+            parsedSteps.push({
+              type: "reflect_x",
+              value: -1,
+              description: "Spiegelung an der x-Achse",
+              note: null,
+              sourceText: seg
+            });
+            if (!hasStretchWord && !hasShiftWord) {
+              continue;
+            }
+          }
+
+          // 2. Streckung / Stauchung in y-Richtung
+          if (hasStretchWord) {
+            const val = extractNumber(seg);
+            if (val === null) {
+              return {
+                ok: false,
+                message: `In deinem Satzteil „${seg}“ fehlt noch der Streck- bzw. Stauchfaktor (z. B. „um den Faktor 0,25 stauchen“ oder „mit 2 strecken“).`
+              };
+            }
+            if (Math.abs(val) < 1e-9) {
+              return {
+                ok: false,
+                message: "Der Faktor k darf nicht 0 sein, sonst entsteht keine Parabel mehr."
+              };
+            }
+
+            // Falls negativer Faktor direkt eingegeben wurde (z. B. "mit Faktor -0,5 strecken")
+            if (val < 0 && !hasReflect) {
+              const absVal = Math.abs(val);
+              const isCompress = absVal > 0 && absVal < 1;
+              const isStretch = absVal > 1;
+              let note = null;
+              if (/\bstreck/i.test(sLow) && isCompress) {
+                note = `Fachsprachlicher Hinweis: Weil 0 < ${fmtNum(absVal)} < 1 gilt, spricht man von einer Stauchung (mathematisch mit k = ${fmtNum(val)} ausgeführt).`;
+              } else if (/\bstauch/i.test(sLow) && isStretch) {
+                note = `Fachsprachlicher Hinweis: Weil ${fmtNum(absVal)} > 1 gilt, spricht man von einer Streckung (mathematisch mit k = ${fmtNum(val)} ausgeführt).`;
+              }
+              parsedSteps.push({
+                type: "stretch_y",
+                value: val,
+                description: `Spiegelung & ${isCompress ? "Stauchung" : isStretch ? "Streckung" : "Skalierung"} mit Faktor ${fmtNum(val)}`,
+                note,
+                sourceText: seg
+              });
+              continue;
+            }
+
+            const factor = hasReflect ? Math.abs(val) : val;
+            const isCompress = factor > 0 && factor < 1;
+            const isStretch = factor > 1;
+            let note = null;
+
+            if (/\bstreck/i.test(sLow) && isCompress) {
+              note = `Fachsprachlicher Hinweis: Da 0 < ${fmtNum(factor)} < 1 gilt, spricht man fachsprachlich von einer Stauchung in y-Richtung. Dein Schritt wurde mathematisch mit k = ${fmtNum(factor)} ausgeführt!`;
+            } else if (/\bstauch/i.test(sLow) && isStretch) {
+              note = `Fachsprachlicher Hinweis: Da ${fmtNum(factor)} > 1 gilt, spricht man fachsprachlich von einer Streckung in y-Richtung. Dein Schritt wurde mathematisch mit k = ${fmtNum(factor)} ausgeführt!`;
+            }
+
+            const labelVerb = isCompress ? "Stauchung" : isStretch ? "Streckung" : "Skalierung";
+            parsedSteps.push({
+              type: "stretch_y",
+              value: factor,
+              description: `${labelVerb} in y-Richtung mit Faktor ${fmtNum(factor)}`,
+              note,
+              sourceText: seg
+            });
+            continue;
+          }
+
+          // 3. Verschiebung entlang x- oder y-Achse
+          if (hasShiftWord) {
+            const num = extractNumber(seg);
+            const isRight = /\b(nach\s+rechts|rechts)\b/i.test(sLow);
+            const isLeft = /\b(nach\s+links|links)\b/i.test(sLow);
+            const isUp = /\b(nach\s+oben|oben|hoch)\b/i.test(sLow);
+            const isDown = /\b(nach\s+unten|unten|runter)\b/i.test(sLow);
+            const isXAxis = /\b(x-richtung|entlang\s+der\s+x-achse|horizontal|waagerecht)\b/i.test(sLow);
+            const isYAxis = /\b(y-richtung|entlang\s+der\s+y-achse|vertikal|senkrecht)\b/i.test(sLow);
+
+            if (!isRight && !isLeft && !isUp && !isDown && !isXAxis && !isYAxis) {
+              return {
+                ok: false,
+                message: `In „${seg}“ fehlt die Richtung der Verschiebung (z. B. „nach rechts“, „nach links“, „nach oben“ oder „nach unten“).`
+              };
+            }
+
+            if (num === null) {
+              return {
+                ok: false,
+                message: `In „${seg}“ fehlt noch die Anzahl der Einheiten (z. B. „um 3 nach rechts verschieben“).`
+              };
+            }
+
+            if (Math.abs(num) < 1e-9) {
+              return {
+                ok: false,
+                message: "Eine Verschiebung um 0 Einheiten verändert den Graphen nicht."
+              };
+            }
+
+            if (isRight || isLeft || isXAxis) {
+              let dx = num;
+              if (isLeft) dx = -Math.abs(num);
+              else if (isRight) dx = Math.abs(num);
+
+              const dirText = dx >= 0 ? `${fmtNum(dx)} nach rechts` : `${fmtNum(Math.abs(dx))} nach links`;
+              parsedSteps.push({
+                type: "shift_x",
+                value: dx,
+                description: `Verschiebung in x-Richtung um ${dirText}`,
+                note: null,
+                sourceText: seg
+              });
+              continue;
+            }
+
+            if (isUp || isDown || isYAxis) {
+              let dy = num;
+              if (isDown) dy = -Math.abs(num);
+              else if (isUp) dy = Math.abs(num);
+
+              const dirText = dy >= 0 ? `${fmtNum(dy)} nach oben` : `${fmtNum(Math.abs(dy))} nach unten`;
+              parsedSteps.push({
+                type: "shift_y",
+                value: dy,
+                description: `Verschiebung in y-Richtung um ${dirText}`,
+                note: null,
+                sourceText: seg
+              });
+              continue;
+            }
+          }
+
+          return {
+            ok: false,
+            message: `Den Teil „${seg}“ konnte ich noch nicht als Transformation erkennen. Nutze Formulierungen wie „an der x-Achse spiegeln“, „um den Faktor 0,25 stauchen“ oder „um 3 nach rechts verschieben“.`
+          };
+        }
+      }
+
+      if (parsedSteps.length === 0) {
+        return {
+          ok: false,
+          message: "Ich konnte in deinem Satz noch keine Transformation erkennen. Klicke auf „💡 Beispielformulierungen“ für Beispiele."
+        };
+      }
+
+      return { ok: true, steps: parsedSteps };
+    }
+
+    function initMode2() {
+      const pills = document.getElementById("m2-scenario-pills");
+      pills.innerHTML = "";
+      SCENARIOS.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-pill" + (idx === 0 ? " active" : "");
+        btn.textContent = sc.shortName;
+        btn.addEventListener("click", () => m2SelectScenario(idx));
+        pills.appendChild(btn);
+      });
+
+      m2SelectScenario(0);
+    }
+
+    function m2SelectScenario(idx) {
+      Mode2.scenarioIdx = idx;
+      Mode2.steps = [];
+      Mode2.status = "unanswered";
+      Mode2.stepEvaluations = [];
+
+      const pillEls = document.querySelectorAll("#m2-scenario-pills .scenario-pill");
+      pillEls.forEach((el, i) => el.classList.toggle("active", i === idx));
+
+      const sc = SCENARIOS[idx];
+      document.getElementById("m2-scene-title").textContent = sc.title;
+      document.getElementById("m2-scenario-desc").innerHTML = sc.description;
+
+      document.getElementById("m2-sentence-input").value = "";
+      document.getElementById("m2-feedback").classList.remove("visible", "success", "error", "neutral");
+      document.getElementById("m2-next-btn").classList.add("hidden");
+      document.getElementById("m2-check-btn").classList.remove("hidden");
+
+      m2UpdateAll();
+    }
+
+    function m2ResetSteps() {
+      Mode2.steps = [];
+      Mode2.stepEvaluations = [];
+      document.getElementById("m2-sentence-input").value = "";
+      if (Mode2.status === "unanswered") {
+        document.getElementById("m2-feedback").classList.remove("visible");
+      }
+      m2UpdateAll();
+    }
+
+    function m2UndoLastStep() {
+      if (Mode2.steps.length === 0) return;
+      Mode2.steps.pop();
+      Mode2.stepEvaluations = [];
+      m2UpdateAll();
+    }
+
+    function m2RemoveStep(stepId) {
+      Mode2.steps = Mode2.steps.filter((s) => s.id !== stepId);
+      Mode2.stepEvaluations = [];
+      m2UpdateAll();
+    }
+
+    function m2InsertPhrase(phrase) {
+      const ta = document.getElementById("m2-sentence-input");
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const current = ta.value;
+
+      const needsLeadingSpace = start > 0 && !/[\s(]$/.test(current.slice(0, start));
+      const needsTrailingSpace = !phrase.endsWith(" ") && end < current.length && !/^[\s.,;]/.test(current.slice(end));
+
+      const insertStr = (needsLeadingSpace ? " " : "") + phrase + (needsTrailingSpace ? " " : "");
+      ta.value = current.slice(0, start) + insertStr + current.slice(end);
+      ta.focus();
+      const pos = start + insertStr.length;
+      ta.setSelectionRange(pos, pos);
+    }
+
+    function m2AddSentenceSteps() {
+      const ta = document.getElementById("m2-sentence-input");
+      const result = parseGermanTransformationSentence(ta.value);
+
+      if (!result.ok) {
+        m2ShowFeedback(
+          "neutral",
+          "Satz noch unvollständig oder unklar",
+          result.message,
+          [],
+          { text: "Kein Punktabzug", type: "zero" }
+        );
+        return;
+      }
+
+      if (Mode2.steps.length + result.steps.length > 8) {
+        m2ShowFeedback(
+          "neutral",
+          "Maximale Schrittanzahl erreicht",
+          "Du hast bereits viele Schritte in deiner Liste. Entferne einzelne Schritte oder setze auf f₀(x) = x² zurück.",
+          [],
+          null
+        );
+        return;
+      }
+
+      for (const st of result.steps) {
+        Mode2.steps.push({
+          id: Mode2.nextStepId++,
+          type: st.type,
+          value: st.value,
+          description: st.description,
+          note: st.note,
+          sourceText: st.sourceText
+        });
+      }
+
+      ta.value = "";
+      Mode2.stepEvaluations = [];
+      if (Mode2.status === "unanswered") {
+        document.getElementById("m2-feedback").classList.remove("visible");
+      }
+
+      m2UpdateAll();
+    }
+
+    /**
+     * Berechnet exakt in der eingegebenen Reihenfolge:
+     * - Spiegelung an der x-Achse: f_neu(x) = -f_alt(x)  => a -> -a, e -> -e
+     * - Streckung/Stauchung in y-Richtung mit Faktor k: f_neu(x) = k * f_alt(x) => a -> k*a, e -> k*e
+     * - Verschiebung in x-Richtung um dx: d_neu = d_alt + dx
+     * - Verschiebung in y-Richtung um dy: e_neu = e_alt + dy
+     */
+    function computePipelineStates(steps) {
+      let a = 1;
+      let d = 0;
+      let e = 0;
+      const states = [];
+
+      for (const st of steps) {
+        if (st.type === "reflect_x") {
+          a = -a;
+          e = -e;
+        } else if (st.type === "stretch_y") {
+          a = a * st.value;
+          e = e * st.value;
+        } else if (st.type === "shift_x") {
+          d = d + st.value;
+        } else if (st.type === "shift_y") {
+          e = e + st.value;
+        }
+        states.push({ a, d, e, term: formatVertexForm(a, d, e) });
+      }
+      return { final: { a, d, e }, states };
+    }
+
+    function m2UpdateAll() {
+      const { final, states } = computePipelineStates(Mode2.steps);
+      document.getElementById("m2-current-term").textContent = formatVertexForm(final.a, final.d, final.e);
+      document.getElementById("m2-current-vertex").textContent = `S(${fmtNum(final.d)} | ${fmtNum(final.e)})`;
+      document.getElementById("m2-step-status").textContent =
+        Mode2.steps.length === 0 ? "Start: f₀(x) = x²" : `${Mode2.steps.length} Schritt${Mode2.steps.length > 1 ? "e" : ""} aktiv`;
+
+      document.getElementById("m2-undo-btn").disabled = Mode2.steps.length === 0;
+
+      const listEl = document.getElementById("m2-step-list");
+      listEl.innerHTML = "";
+
+      if (Mode2.steps.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.style.cssText = "padding: 12px; text-align: center; font-size: 0.84rem; color: var(--text-light); border: 1px dashed var(--border-strong); border-radius: 10px; background: #ffffff;";
+        emptyEl.textContent = "Noch keine Schritte hinzugefügt. Formuliere oben einen Satz und klicke auf „+ Schritt hinzufügen“.";
+        listEl.appendChild(emptyEl);
+      }
+
+      Mode2.steps.forEach((step, idx) => {
+        const stateAfter = states[idx];
+        const evalState = Mode2.stepEvaluations[idx];
+
+        const card = document.createElement("div");
+        card.className = "step-card" + (evalState === "ok" ? " valid-step" : evalState === "err" ? " invalid-step" : "");
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "step-top";
+
+        const leftWrap = document.createElement("div");
+        leftWrap.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap;";
+
+        const badge = document.createElement("span");
+        badge.className = "step-badge";
+        badge.textContent = `Schritt ${idx + 1}`;
+
+        const termPrev = document.createElement("span");
+        termPrev.className = "step-term-preview";
+        termPrev.textContent = `→ ${stateAfter.term}`;
+
+        leftWrap.appendChild(badge);
+        leftWrap.appendChild(termPrev);
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "step-remove";
+        rmBtn.title = "Schritt entfernen";
+        rmBtn.setAttribute("aria-label", "Schritt entfernen");
+        rmBtn.textContent = "✕";
+        rmBtn.addEventListener("click", () => m2RemoveStep(step.id));
+
+        topDiv.appendChild(leftWrap);
+        topDiv.appendChild(rmBtn);
+        card.appendChild(topDiv);
+
+        const descDiv = document.createElement("div");
+        descDiv.className = "step-desc-text";
+        descDiv.textContent = step.description;
+        card.appendChild(descDiv);
+
+        const srcDiv = document.createElement("div");
+        srcDiv.style.cssText = "font-size: 0.78rem; color: var(--text-light); margin-top: 2px;";
+        srcDiv.textContent = `Erkannt aus: „${step.sourceText}“`;
+        card.appendChild(srcDiv);
+
+        if (step.note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "step-note-text";
+          noteDiv.textContent = `💡 ${step.note}`;
+          card.appendChild(noteDiv);
+        }
+
+        listEl.appendChild(card);
+      });
+
+      m2RenderScene();
+    }
+
+    function m2CheckAnswer() {
+      if (Mode2.status === "solved" || Mode2.status === "neutralized") return;
+
+      const sc = SCENARIOS[Mode2.scenarioIdx];
+      const { final } = computePipelineStates(Mode2.steps);
+      const t = sc.target;
+
+      if (Mode2.steps.length === 0) {
+        m2ShowFeedback(
+          "neutral",
+          "Noch kein Transformationssatz hinzugefügt",
+          "Gib zuerst deinen Satz ein und klicke auf „+ Schritt hinzufügen“.",
+          [],
+          { text: "Kein Punktabzug", type: "zero" }
+        );
+        return;
+      }
+
+      const hints = [];
+      Mode2.stepEvaluations = Mode2.steps.map(() => "ok");
+
+      // Prüfen, ob vor Spiegelung oder Streckung bereits in y-Richtung verschoben wurde
+      let seenShiftY = false;
+      let orderAffectedY = false;
+      Mode2.steps.forEach((st, idx) => {
+        if (st.type === "shift_y") seenShiftY = true;
+        if (seenShiftY && (st.type === "stretch_y" || st.type === "reflect_x")) {
+          orderAffectedY = true;
+          Mode2.stepEvaluations[idx] = "err";
+        }
+      });
+
+      const aMatch = Math.abs(final.a - t.a) < 1e-4;
+      const dMatch = Math.abs(final.d - t.d) < 1e-4;
+      const eMatch = Math.abs(final.e - t.e) < 1e-4;
+
+      if (orderAffectedY && !eMatch) {
+        hints.push(
+          `Reihenfolge-Effekt: Du hast erst in y-Richtung verschoben und danach gespiegelt bzw. gestreckt/gestaucht. Dadurch wurde die y-Verschiebung mitmultipliziert (Scheitelpunkt aktuell bei y = ${fmtNum(final.e)} statt y = ${fmtNum(t.e)}). Führe Spiegelung und Streckung/Stauchung immer zuerst aus!`
+        );
+      }
+
+      if (!aMatch) {
+        hints.push(`Streckfaktor / Öffnung (a): Die Zielkurve hat den Faktor a = ${fmtNum(t.a)} (dein aktuelles a = ${fmtNum(final.a)}).`);
+        Mode2.steps.forEach((st, idx) => {
+          if (st.type === "stretch_y" || st.type === "reflect_x") Mode2.stepEvaluations[idx] = "err";
+        });
+      }
+
+      if (!dMatch) {
+        const dirText = t.d > 0 ? `um ${fmtNum(t.d)} nach rechts` : t.d < 0 ? `um ${fmtNum(Math.abs(t.d))} nach links` : "gar nicht in x-Richtung";
+        hints.push(`Verschiebung in x-Richtung: Der Ziel-Scheitelpunkt liegt bei x = ${fmtNum(t.d)} (verschiebe ${dirText}).`);
+        Mode2.steps.forEach((st, idx) => {
+          if (st.type === "shift_x") Mode2.stepEvaluations[idx] = "err";
+        });
+      }
+
+      if (!eMatch && !orderAffectedY) {
+        const dirYText = t.e > 0 ? `um ${fmtNum(t.e)} nach oben` : t.e < 0 ? `um ${fmtNum(Math.abs(t.e))} nach unten` : "gar nicht in y-Richtung";
+        hints.push(`Verschiebung in y-Richtung: Der Ziel-Scheitelpunkt liegt auf der Höhe y = ${fmtNum(t.e)} (verschiebe ${dirYText}).`);
+        Mode2.steps.forEach((st, idx) => {
+          if (st.type === "shift_y") Mode2.stepEvaluations[idx] = "err";
+        });
+      }
+
+      m2UpdateAll();
+
+      const allGood = aMatch && dMatch && eMatch;
+      const targetFormula = formatVertexForm(t.a, t.d, t.e);
+
+      if (allGood) {
+        if (Mode2.status === "unanswered") {
+          Mode2.status = "solved";
+          updateScore(1);
+          m2ShowFeedback(
+            "success",
+            "Hervorragend! Zielkurve exakt erreicht!",
+            `Deine Transformationen führen genau zur Zielfunktion ${targetFormula}.`,
+            [],
+            { text: "+1 Punkt", type: "plus" }
+          );
+        } else if (Mode2.status === "wrong_once") {
+          Mode2.status = "neutralized";
+          updateScore(1);
+          m2ShowFeedback(
+            "neutral",
+            "Transformation erfolgreich korrigiert!",
+            `Klasse! Deine korrigierte Beschreibung führt jetzt sauber zu ${targetFormula}. Der Punktabzug wurde neutralisiert.`,
+            [],
+            { text: "Neutral (0 Pkt.)", type: "zero" }
+          );
+        }
+        document.getElementById("m2-check-btn").classList.add("hidden");
+        document.getElementById("m2-next-btn").classList.remove("hidden");
+      } else {
+        if (Mode2.status === "unanswered") {
+          Mode2.status = "wrong_once";
+          updateScore(-1);
+          m2ShowFeedback(
+            "error",
+            "Die blaue Kurve liegt noch nicht deckungsgleich auf der gelben Zielkurve!",
+            "Prüfe deine Schritte im Koordinatensystem und passe sie an, um den Punktabzug wieder auszugleichen.",
+            hints,
+            { text: "−1 Punkt", type: "minus" }
+          );
+        } else {
+          m2ShowFeedback(
+            "error",
+            "Noch kleine Abweichungen vorhanden",
+            "Passe deine Transformationen weiter an – sobald beide Kurven deckungsgleich sind, wird dein Punktestand neutralisiert.",
+            hints,
+            { text: "Korrektur läuft", type: "minus" }
+          );
+        }
+      }
+    }
+
+    function m2NextScenario() {
+      const nextIdx = (Mode2.scenarioIdx + 1) % SCENARIOS.length;
+      m2SelectScenario(nextIdx);
+    }
+
+    function m2ShowFeedback(type, title, text, hints, badge) {
+      const box = document.getElementById("m2-feedback");
+      box.className = `feedback-box visible ${type}`;
+      document.getElementById("m2-fb-title").textContent = (type === "success" ? "✅ " : type === "neutral" ? "⚖️ " : "⚠️ ") + title;
+      document.getElementById("m2-fb-text").textContent = text;
+
+      const badgeEl = document.getElementById("m2-fb-badge");
+      if (badge) {
+        badgeEl.textContent = badge.text;
+        badgeEl.className = `point-badge ${badge.type}`;
+        badgeEl.style.display = "inline-block";
+      } else {
+        badgeEl.style.display = "none";
+      }
+
+      const list = document.getElementById("m2-fb-hints");
+      list.innerHTML = "";
+      hints.forEach((h) => {
+        const li = document.createElement("li");
+        li.textContent = h;
+        list.appendChild(li);
+      });
+    }
+
+    /**
+     * Zeichnet die illustrierte Realsituation + Koordinatensystem (-7 bis +7) +
+     * gestrichelte Normalparabel f0(x)=x^2 + gelbe Zielkurve g(x) + blaue Schülerparabel f(x).
+     */
+    function m2RenderScene() {
+      const svg = document.getElementById("m2-svg");
+      const sc = SCENARIOS[Mode2.scenarioIdx];
+      const size = 600;
+      const minCoord = -7;
+      const maxCoord = 7;
+      const span = maxCoord - minCoord; // 14 Einheiten
+      const step = size / span;
+      const toPxX = (x) => (x - minCoord) * step;
+      const toPxY = (y) => (maxCoord - y) * step;
+
+      let out = "";
+
+      // 1. Illustrierte Situation im Hintergrund
+      out += renderScenarioIllustration(sc.id, toPxX, toPxY, size);
+
+      // 2. Koordinatengitter (-7 bis +7)
+      for (let v = minCoord; v <= maxCoord; v += 1) {
+        const px = toPxX(v);
+        const py = toPxY(v);
+        const isAxis = v === 0;
+        out += `<line x1="${px}" y1="0" x2="${px}" y2="${size}" stroke="${isAxis ? "rgba(15,23,42,0.8)" : "rgba(15,23,42,0.16)"}" stroke-width="${isAxis ? 2.2 : 1}" />`;
+        out += `<line x1="0" y1="${py}" x2="${size}" y2="${py}" stroke="${isAxis ? "rgba(15,23,42,0.8)" : "rgba(15,23,42,0.16)"}" stroke-width="${isAxis ? 2.2 : 1}" />`;
+      }
+
+      const ox = toPxX(0);
+      const oy = toPxY(0);
+      out += `<polygon points="${size - 4},${oy} ${size - 15},${oy - 5} ${size - 15},${oy + 5}" fill="#0f172a" />`;
+      out += `<polygon points="${ox},4 ${ox - 5},15 ${ox + 5},15" fill="#0f172a" />`;
+      out += `<text x="${size - 18}" y="${oy - 10}" font-family="sans-serif" font-size="14" font-weight="800" fill="#0f172a">x</text>`;
+      out += `<text x="${ox + 10}" y="18" font-family="sans-serif" font-size="14" font-weight="800" fill="#0f172a">y</text>`;
+
+      for (let v = minCoord + 1; v <= maxCoord - 1; v++) {
+        if (v === 0) continue;
+        const px = toPxX(v);
+        const py = toPxY(v);
+        out += `<rect x="${px - 10}" y="${oy + 4}" width="20" height="15" rx="4" fill="rgba(255,255,255,0.75)" />`;
+        out += `<text x="${px}" y="${oy + 15}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1e293b">${v}</text>`;
+        out += `<rect x="${ox - 25}" y="${py - 7}" width="19" height="15" rx="4" fill="rgba(255,255,255,0.75)" />`;
+        out += `<text x="${ox - 15}" y="${py + 4}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1e293b">${v}</text>`;
+      }
+
+      const sampleCurve = (fn) => {
+        let dStr = "";
+        let started = false;
+        for (let x = minCoord - 0.5; x <= maxCoord + 0.5; x += 0.08) {
+          const y = fn(x);
+          if (y >= minCoord - 3 && y <= maxCoord + 3) {
+            const px = toPxX(x).toFixed(1);
+            const py = toPxY(y).toFixed(1);
+            dStr += `${started ? "L" : "M"} ${px} ${py} `;
+            started = true;
+          } else {
+            started = false;
+          }
+        }
+        return dStr;
+      };
+
+      // 3. Ausgangs-Normalparabel f0(x) = x^2 (grau gestrichelt)
+      out += `<path d="${sampleCurve((x) => x * x)}" fill="none" stroke="rgba(100,116,139,0.65)" stroke-width="2.2" stroke-dasharray="6 5" />`;
+
+      // 4. Zielkurve g(x) (Gelb/Orange hervorgehoben)
+      const t = sc.target;
+      const targetPath = sampleCurve((x) => t.a * (x - t.d) * (x - t.d) + t.e);
+      out += `<path d="${targetPath}" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="8" stroke-linecap="round" />`;
+      out += `<path d="${targetPath}" fill="none" stroke="#f59e0b" stroke-width="4.6" stroke-linecap="round" />`;
+
+      // Wichtige Punkte der Realsituation
+      sc.keyPoints.forEach((kp, idx) => {
+        const kpx = toPxX(kp.x);
+        const kpy = toPxY(kp.y);
+        out += `<circle cx="${kpx}" cy="${kpy}" r="6.5" fill="${idx === 0 ? "#dc2626" : "#d97706"}" stroke="#ffffff" stroke-width="2" />`;
+        const boxW = kp.label.length * 7.2 + 14;
+        const offsetY = t.a < 0 ? -13 : 24;
+        out += `<rect x="${kpx - boxW / 2}" y="${kpy + offsetY - 13}" width="${boxW}" height="19" rx="5" fill="rgba(255,255,255,0.92)" stroke="#fde68a" />`;
+        out += `<text x="${kpx}" y="${kpy + offsetY}" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="800" fill="#78350f">${kp.label}</text>`;
+      });
+
+      // 5. Aktuelle Schüler-Parabel f(x) (Blau, bei Lösung Grün)
+      const { final } = computePipelineStates(Mode2.steps);
+      const isSolved = Mode2.status === "solved" || Mode2.status === "neutralized";
+      const studentColor = isSolved ? "#16a34a" : "#2563eb";
+      const studentPath = sampleCurve((x) => final.a * (x - final.d) * (x - final.d) + final.e);
+      out += `<path d="${studentPath}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8" />`;
+      out += `<path d="${studentPath}" fill="none" stroke="${studentColor}" stroke-width="3.6" stroke-linecap="round" />`;
+
+      const svx = toPxX(final.d);
+      const svy = toPxY(final.e);
+      if (svx >= -10 && svx <= size + 10 && svy >= -10 && svy <= size + 10) {
+        out += `<circle cx="${svx}" cy="${svy}" r="6" fill="${studentColor}" stroke="#ffffff" stroke-width="2" />`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    /**
+     * Erzeugt die Hintergrund-Illustrationen für alle 5 Realsituationen passend zum Koordinatensystem (-7..+7).
+     */
+    function renderScenarioIllustration(id, toPxX, toPxY, size) {
+      let art = "";
+
+      if (id === "bridge") {
+        // Bogenbrücke: g(x) = -0.25x^2 + 4 (Nullstellen bei -4 und +4, Scheitel bei (0|4))
+        art += `<rect width="${size}" height="${size}" fill="#e0f2fe" />`;
+        art += `<path d="M 0 ${toPxY(0.5)} Q 160 ${toPxY(2.2)} 300 ${toPxY(0.8)} T 600 ${toPxY(1.2)} L 600 ${size} L 0 ${size} Z" fill="#dcfce7" />`;
+        const waterY = toPxY(0);
+        art += `<rect x="0" y="${waterY}" width="${size}" height="${size - waterY}" fill="#bae6fd" />`;
+        // Brückenfahrbahn auf y = 0
+        art += `<rect x="0" y="${waterY - 6}" width="${size}" height="12" fill="#475569" />`;
+        // Widerlager links & rechts
+        art += `<rect x="${toPxX(-4.6)}" y="${waterY - 12}" width="${toPxX(-3.7) - toPxX(-4.6)}" height="45" fill="#64748b" rx="4" />`;
+        art += `<rect x="${toPxX(3.7)}" y="${waterY - 12}" width="${toPxX(4.6) - toPxX(3.7)}" height="45" fill="#64748b" rx="4" />`;
+        // Hängeseile zwischen Bogen und Fahrbahn
+        for (let x = -3.2; x <= 3.21; x += 0.8) {
+          const yTop = -0.25 * x * x + 4;
+          art += `<line x1="${toPxX(x)}" y1="${toPxY(yTop)}" x2="${toPxX(x)}" y2="${waterY - 6}" stroke="#94a3b8" stroke-width="2" />`;
+        }
+      } else if (id === "basketball") {
+        // Basketballwurf: g(x) = -0.5(x - 1)^2 + 5 (Abwurf bei (-1|3), Scheitel bei (1|5), Korb bei (3|3))
+        art += `<rect width="${size}" height="${size}" fill="#fefce8" />`;
+        const floorY = toPxY(0);
+        art += `<rect x="0" y="${floorY}" width="${size}" height="${size - floorY}" fill="#fed7aa" />`;
+        // Korbbrett & Ring bei (3|3)
+        const hoopX = toPxX(3);
+        const hoopY = toPxY(3);
+        art += `<rect x="${hoopX + 16}" y="${hoopY - 54}" width="10" height="72" fill="#475569" rx="2" />`;
+        art += `<rect x="${hoopX + 24}" y="${hoopY - 22}" width="12" height="${floorY - hoopY + 22}" fill="#64748b" />`;
+        art += `<line x1="${hoopX - 14}" y1="${hoopY}" x2="${hoopX + 16}" y2="${hoopY}" stroke="#ea580c" stroke-width="5" stroke-linecap="round" />`;
+        art += `<path d="M ${hoopX - 12} ${hoopY} L ${hoopX - 6} ${hoopY + 24} L ${hoopX + 8} ${hoopY + 24} L ${hoopX + 14} ${hoopY}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />`;
+        // Werfer bei x = -1, Hand bei (-1|3)
+        const px0 = toPxX(-1);
+        const pyHand = toPxY(3);
+        art += `<line x1="${px0 - 12}" y1="${floorY}" x2="${px0 - 12}" y2="${pyHand + 26}" stroke="#3b82f6" stroke-width="14" stroke-linecap="round" />`;
+        art += `<circle cx="${px0 - 12}" cy="${pyHand + 10}" r="11" fill="#f59e0b" />`;
+        art += `<line x1="${px0 - 12}" y1="${pyHand + 24}" x2="${px0}" y2="${pyHand}" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" />`;
+        art += `<circle cx="${px0}" cy="${pyHand}" r="9.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5" />`;
+      } else if (id === "fountain") {
+        // Springbrunnen: g(x) = -(x + 2)^2 + 4 (Düse bei (-4|0), Scheitel bei (-2|4), Becken bis (0|0))
+        art += `<rect width="${size}" height="${size}" fill="#ecfeff" />`;
+        const groundY = toPxY(0);
+        art += `<rect x="0" y="${groundY}" width="${size}" height="${size - groundY}" fill="#bbf7d0" />`;
+        // Brunnenbecken von x = -4.5 bis x = 0.5 auf Höhe y = 0
+        const bx1 = toPxX(-4.6);
+        const bx2 = toPxX(0.6);
+        art += `<rect x="${bx1}" y="${groundY}" width="${bx2 - bx1}" height="32" fill="#94a3b8" rx="6" />`;
+        art += `<rect x="${bx1 + 8}" y="${groundY + 4}" width="${bx2 - bx1 - 16}" height="12" fill="#38bdf8" rx="4" />`;
+        // Düse bei (-4|0)
+        art += `<polygon points="${toPxX(-4) - 8},${groundY} ${toPxX(-4) + 8},${groundY} ${toPxX(-4) + 4},${groundY - 12} ${toPxX(-4) - 4},${groundY - 12}" fill="#475569" />`;
+        for (let x = -3.6; x <= -0.4; x += 0.4) {
+          const y = -(x + 2) * (x + 2) + 4;
+          art += `<circle cx="${toPxX(x)}" cy="${toPxY(y) + 10}" r="3.5" fill="#38bdf8" opacity="0.65" />`;
+        }
+      } else if (id === "suspension") {
+        // Hängebrücke: g(x) = 0.25x^2 + 1 (Scheitel bei (0|1), Pylone bei x=-4 und x=4)
+        art += `<rect width="${size}" height="${size}" fill="#eff6ff" />`;
+        const waterY = toPxY(-1);
+        art += `<rect x="0" y="${waterY}" width="${size}" height="${size - waterY}" fill="#93c5fd" />`;
+        const deckY = toPxY(0);
+        art += `<rect x="0" y="${deckY}" width="${size}" height="10" fill="#334155" />`;
+        const pTopY = toPxY(5.6);
+        const pBotY = toPxY(-1.5);
+        [-4, 4].forEach((px) => {
+          const cx = toPxX(px);
+          art += `<rect x="${cx - 10}" y="${pTopY}" width="20" height="${pBotY - pTopY}" fill="#dc2626" rx="3" />`;
+          art += `<rect x="${cx - 15}" y="${pTopY + 36}" width="30" height="8" fill="#b91c1c" />`;
+        });
+        for (let x = -3.2; x <= 3.21; x += 0.8) {
+          const yCable = 0.25 * x * x + 1;
+          art += `<line x1="${toPxX(x)}" y1="${toPxY(yCable)}" x2="${toPxX(x)}" y2="${deckY}" stroke="#64748b" stroke-width="1.8" />`;
+        }
+      } else if (id === "halfpipe") {
+        // Skateboard-Halfpipe: g(x) = 0.5(x - 2)^2 - 3 (Scheitel bei (2|-3), Ränder bei x=-2 und x=6 auf Höhe y=5)
+        art += `<rect width="${size}" height="${size}" fill="#f1f5f9" />`;
+        const groundY = toPxY(-3.5);
+        art += `<rect x="0" y="${groundY}" width="${size}" height="${size - groundY}" fill="#cbd5e1" />`;
+        const xLeft = toPxX(-2);
+        const xRight = toPxX(6);
+        const yTopRim = toPxY(5);
+        let rampPath = `M ${xLeft - 24} ${groundY} L ${xLeft - 24} ${yTopRim} L ${xLeft} ${yTopRim} `;
+        for (let x = -2; x <= 6.01; x += 0.1) {
+          const y = 0.5 * (x - 2) * (x - 2) - 3;
+          rampPath += `L ${toPxX(x).toFixed(1)} ${toPxY(y).toFixed(1)} `;
+        }
+        rampPath += `L ${xRight + 24} ${yTopRim} L ${xRight + 24} ${groundY} Z`;
+        art += `<path d="${rampPath}" fill="#fde68a" stroke="#d97706" stroke-width="2.5" />`;
+      }
+
+      return art;
+    }
+
+    /* ========================================================================
+       5. EVENT-BINDUNG & INITIALISIERUNG BEIM LADEN DER SEITE
+       ======================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Navigation & Globaler Punktestand
+      document.getElementById("tab-mode1").addEventListener("click", () => switchMode(1));
+      document.getElementById("tab-mode2").addEventListener("click", () => switchMode(2));
+      document.getElementById("score-reset-btn").addEventListener("click", resetScore);
+
+      // Modus 1 Events
+      document.getElementById("m1-skip-btn").addEventListener("click", m1NewTask);
+      document.getElementById("m1-sub-term").addEventListener("click", () => m1SetInputStyle("term"));
+      document.getElementById("m1-sub-params").addEventListener("click", () => m1SetInputStyle("params"));
+      document.getElementById("m1-clear-btn").addEventListener("click", m1ClearInput);
+      document.getElementById("m1-backspace-btn").addEventListener("click", m1Backspace);
+      document.getElementById("m1-check-btn").addEventListener("click", m1CheckAnswer);
+      document.getElementById("m1-next-btn").addEventListener("click", m1NewTask);
+
+      document.querySelectorAll("#m1-keypad .key-btn[data-token]").forEach((btn) => {
+        btn.addEventListener("click", () => m1InsertToken(btn.getAttribute("data-token")));
+      });
+
+      document.getElementById("m1-term-input").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          if (Mode1.status === "solved" || Mode1.status === "neutralized") {
+            m1NewTask();
+          } else {
+            m1CheckAnswer();
+          }
+        }
+      });
+
+      document.getElementById("m1-param-a").addEventListener("change", m1UpdateParamPreview);
+      document.getElementById("m1-param-d").addEventListener("change", m1UpdateParamPreview);
+      document.getElementById("m1-param-e").addEventListener("change", m1UpdateParamPreview);
+
+      // Modus 2 Events
+      document.getElementById("m2-reset-btn").addEventListener("click", m2ResetSteps);
+      document.getElementById("m2-add-step-btn").addEventListener("click", m2AddSentenceSteps);
+      document.getElementById("m2-undo-btn").addEventListener("click", m2UndoLastStep);
+      document.getElementById("m2-check-btn").addEventListener("click", m2CheckAnswer);
+      document.getElementById("m2-next-btn").addEventListener("click", m2NextScenario);
+
+      const helpToggle = document.getElementById("m2-help-toggle");
+      const helpDrawer = document.getElementById("m2-help-drawer");
+      helpToggle.addEventListener("click", () => {
+        const isHidden = helpDrawer.classList.toggle("hidden");
+        helpToggle.setAttribute("aria-expanded", String(!isHidden));
+      });
+
+      document.querySelectorAll("#m2-quick-chips .quick-chip[data-phrase]").forEach((chip) => {
+        chip.addEventListener("click", () => m2InsertPhrase(chip.getAttribute("data-phrase")));
+      });
+
+      document.getElementById("m2-sentence-input").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" && !ev.shiftKey) {
+          ev.preventDefault();
+          m2AddSentenceSteps();
+        }
+      });
+
+      // Startzustand initialisieren
+      initMode1Selects();
+      m1NewTask();
+      initMode2();
+    });
+  </script>
+</body>
+</html>
